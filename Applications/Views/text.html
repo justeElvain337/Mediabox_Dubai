@@ -1,0 +1,394 @@
+Skip to content
+ 
+Search…
+All gists
+Back to GitHub
+Sign in
+Sign up
+Instantly share code, notes, and snippets.
+
+@wangdaodao
+wangdaodao/JQUERY:jquery_Animation_on_Hover_Off.html
+Created 11 years ago
+Code
+Revisions
+1
+<script src="https://gist.github.com/wangdaodao/4059427.js"></script>
+JQUERY:Animation on Hover/Off
+JQUERY:jquery_Animation_on_Hover_Off.html
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<title>Examples</title>
+	<meta name="description" content="" />
+	<meta name="keywords" content="" />
+	<script type='text/javascript' src='http://lib.sinaapp.com/js/jquery/1.8/jquery.min.js?ver=1.8.0'></script>
+	<script type="text/javascript" charset="utf-8">
+$(function() {
+
+	$("#not div").hover(function(){
+	    $(this).animate({ width: "200px" });
+	}, function() {
+	    $(this).animate({ width: "100px" });
+	});
+
+	$("#default div").hover(function(){
+	    $(this).stop().animate({ width: "200px" });
+	}, function() {
+	    $(this).stop().animate({ width: "100px" });
+	});
+
+	$("#endfalse div").hover(function(){
+	    $(this).stop(true, false).animate({ width: "200px" });
+	}, function() {
+	    $(this).stop(true, false).animate({ width: "100px" });
+	});
+
+	$("#endtrue div").hover(function(){
+	    $(this).stop(true, true).animate({ width: "200px" });
+	}, function() {
+	    $(this).stop(true, true).animate({ width: "100px" });
+	});
+
+	$("#no-queue div").hover(function(){
+	    $(this).animate({ width: "200px" }, {queue: false});
+	}, function() {
+	    $(this).animate({ width: "100px" }, {queue: false});
+	});
+    
+	var inAnimation = new Array();
+
+	$("#callback div").hover(function(){
+	    if (!inAnimation[$("#callback div").index(this)] ) {
+	        $(this).animate({ width: "200px" });
+	    }
+	}, function() {
+	    inAnimation[$("#callback div").index(this)] = true;
+	    $(this).animate({ width: "100px" }, "normal", "linear", function() {
+	        inAnimation[$("#callback div").index(this)] = false; 
+	    })
+	});
+
+	$("#animate-test div").hover(function(){
+	    $(this).filter(':not(:animated)').animate({ width: "200px" });
+	}, function() {
+	    $(this).animate({ width: "100px" });
+	});
+
+	$("#dequeue div").hover(function(){
+		if (!$(this).hasClass('animated')) {
+			$(this).dequeue().stop().animate({ width: "200px" });
+		}
+	}, function() {
+	    $(this).addClass('animated').animate({ width: "100px" }, "normal", "linear", function() {
+			$(this).removeClass('animated').dequeue();
+		});
+	});
+
+});
+	</script>
+</head>
+<body>
+	<div id="page-wrap">
+		<h1>Full Cycle of Animation on Hover/Off</h1>
+		<p>Goals:</p>
+		<ul>
+			<li>Animate wide on mouseEnter</li>
+			<li>Animate back on mouseLeave</li>
+			<li>No matter what, perform a complete wide/back cycle</li>
+			<li>Not queue up animations on multiple hovers</li>
+			<li>Be smooth</li>
+		</ul>
+		<div class="demo-block no">
+			<h2>NOT Using .stop();</h2>
+			<p>
+				The smoothness of this is perfect, but the animations queue up.
+			</p>
+			<pre>$("div").hover(function(){
+    $(this).animate({ width: "200px" });
+}, function() {
+    $(this).animate({ width: "100px" });
+});</pre>
+			<div id="not" class="blocks">
+				<div class="one"></div>
+				<div class="two"></div>
+				<div class="three"></div>
+			</div>
+		</div>
+		<div class="demo-block no">
+			<h2>Using .stop(true, false);</h2>
+			<p>
+				Fairly smooth, but animations don't finish if you mouse off too quickly. These are also the default params. Also note that using .stop() on only one or the other doesn't help.
+			</p>
+			<pre>$("#endfalse div").hover(function(){
+    $(this).stop(true, false).animate({ width: "200px" });
+}, function() {
+    $(this).stop(true, false).animate({ width: "100px" });
+});</pre>
+			<div id="endfalse" class="blocks">
+				<div class="one"></div>
+				<div class="two"></div>
+				<div class="three"></div>
+			</div>
+		</div>
+		<div class="demo-block no">
+			<h2>Using .stop(true, true);</h2>
+			<p>Animations finish, but it's jerky.</p>
+			<pre>$("#endtrue div").hover(function(){
+    $(this).stop(true, true).animate({ width: "200px" });
+}, function() {
+    $(this).stop(true, true).animate({ width: "100px" });
+});</pre>
+			<div id="endtrue" class="blocks">
+				<div class="one"></div>
+				<div class="two"></div>
+				<div class="three"></div>
+			</div>
+		</div>
+		<div class="demo-block no">
+			<h2>Don't Queue</h2>
+			<p>
+				Not using stop at all, you can set the animiation to not queue, but it behaves the same as .stop(true, false)
+			</p>
+			<pre>$("#no-queue div").hover(function(){
+    $(this).animate({ width: "200px" }, {queue: false});
+}, function() {
+    $(this).animate({ width: "100px" }, {queue: false});
+});</pre>
+			<div id="no-queue" class="blocks">
+				<div class="one"></div>
+				<div class="two"></div>
+				<div class="three"></div>
+			</div>
+		</div>
+		<div class="demo-block no">
+			<h2>Callback Test</h2>
+			<p>
+				Set a variable when animation is running, test for that variable before starting new animation, set it back during a callback event. Makes for some weird delayed queuing.
+			</p>
+			<pre>var inAnimation = new Array();
+$("div").hover(function(){
+    if (!inAnimation[$("div").index(this)] ) {
+        $(this).animate({ width: "200px" });
+    }
+}, function() {
+    inAnimation[$("div").index(this)] = true;
+    $(this).animate({ width: "100px" }, "normal", "linear", function() {
+        inAnimation[$("div").index(this)] = false; 
+    })
+});</pre>
+			<div id="callback" class="blocks">
+				<div class="one"></div>
+				<div class="two"></div>
+				<div class="three"></div>
+			</div>
+		</div>
+		<div class="demo-block yes">
+			<h2>Animated Test</h2>
+			<p>
+				Filter out elements currently being animated before starting new animation
+			</p>
+			<pre>$("#animate-test div").hover(function(){
+    $(this).filter(':not(:animated)').animate({ width: "200px" });
+}, function() {
+    $(this).animate({ width: "100px" });
+});</pre>
+			<div id="animate-test" class="blocks">
+				<div class="one"></div>
+				<div class="two"></div>
+				<div class="three"></div>
+			</div>
+		</div>
+		<div class="demo-block yes">
+			<h2>Dequeue</h2>
+			<p>
+				Test for presence of class (set upon hover and removed on mouseOut animate callback) before staring new animation. When new animation does start, dequeue.
+			</p>
+			<pre>$("div").hover(function(){
+	if (!$(this).hasClass('animated')) {
+		$(this).dequeue().stop().animate({ width: "200px" });
+	}
+}, function() {
+    $(this).addClass('animated').animate({ width: "100px" }, "normal", "linear", function() {
+		$(this).removeClass('animated').dequeue();
+	});
+});</pre>
+			<div id="dequeue" class="blocks">
+				<div class="one"></div>
+				<div class="two"></div>
+				<div class="three"></div>
+			</div>
+		</div>
+	</div>
+	<style type="text/css" style="display: none !important;">
+	body { font: 14px Georgia, serif; }
+#page-wrap { width: 700px; margin: 80px auto; }
+h1, h2 { font: 32px Georgia, serif; }
+h2 { font-size: 20px; margin: 0 0 12px 0; }
+h1 { margin: 15px 0; }
+p { margin: 0 0 12px 0; }
+ul { margin: 0 0 12px 24px; }
+pre { font-size: 11px; margin: 0 0 12px 0; }
+
+.no { background: #ffbbbb; }
+.yes { background: #bbffcd; }
+
+.demo-block { padding: 10px; border: 1px solid #999; margin: 0 0 20px 0; }
+
+.blocks div { width: 100px; height: 30px; margin: 0 0 5px 0; }
+.one { background: #ccc; }
+.two { background: #999; }
+.three { background: #666; }
+ 	#demo-bar-ad {
+		width: 416px;
+		position: absolute;
+		right: 0;
+		top: -20px;
+		font: 11px "Lucida Grande", Sans-Serif !important;
+	}
+	.bsa_it_ad {
+		padding: 8px 4px 8px 12px !important;
+		position: relative;
+		border: 0 !important;
+		background: #D6D5D5 !important;
+		border-top: 0 !important;
+		box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.1);
+		font: 11px "Lucida Grande", Sans-Serif !important;
+	}
+	.bsa_it_ad:before, .bsa_it_ad:after {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 6px;
+		width: 100%;
+		height: 100%;
+		background: #989898;
+		border-bottom: 6px solid #989898;
+		z-index: -1;
+		box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.1);
+	}
+	.bsa_it_ad:before {
+		top: 0;
+		left: 12px;
+		z-index: -2;
+		background: #6C6666;
+		border-bottom: 12px solid #6C6666;
+	}
+
+	.bsa_it_ad a {
+	  margin: 0 !important;
+		padding: 0 !important;
+	}
+	.bsa_it_ad a img {
+	  border: 0 !important;
+		position: static !important;
+	}
+	.bsa_it_ad a:hover img {
+		margin: 0 !important;
+	}
+	.bsa_it_ad a:hover {
+	  background: none !important;
+	}
+	.bsa_it_i {
+		margin: 0 15px 0 0 !important;
+	}
+	.bsa_it_t {
+		font-size: 14px !important;
+		margin: 12px 0 0 0 !important;
+	}
+	.bsa_it_d {
+		padding-right: 10px;
+	}
+	.bsa_it_p{
+		display: none !important;
+	}
+	#bsap_aplink {
+		position: absolute;
+		color: #999;
+		text-decoration: none;
+		bottom: 8px !important;
+		right: 8px !important;
+		padding: 0 !important;
+	}
+	.bsa_it_p a:hover {
+		background:none !important;
+	}
+
+
+	#demo-top-bar {
+		text-align: left;
+		background: #e18728;
+		position: relative;
+		zoom: 1;
+		width: 100% !important;
+		z-index: 6000;
+		box-shadow: 0 0 10px black;
+		padding: 20px 0 15px;
+	}
+	#demo-bar-inside {
+		width: 960px;
+		margin: 0 auto;
+		position: relative;
+	}
+	#demo-top-bar:before, #demo-top-bar:after {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 6px;
+		width: 100%;
+		height: 100%;
+		background: #e18728;
+		border-bottom: 6px solid #8F5314;
+		z-index: -1;
+		box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.1);
+	}
+	#demo-top-bar:before {
+		top: 0;
+		left: 12px;
+		background: #6C6666;
+		border-bottom: 12px solid #62390E;
+	}
+
+	#demo-bar-buttons {
+		display: inline-block;
+		width: 236px;
+		text-align: center;
+		vertical-align: top;
+		font-size: 0;
+	}
+	#demo-bar-buttons a {
+		font-size: 12px;
+		color: white;
+		display: block;
+		margin: 2px 0;
+		text-decoration: none;
+		font: 14px "Lucida Grande", Sans-Serif !important;
+	}
+	#demo-bar-buttons a:hover,
+	#demo-bar-buttons a:focus {
+		color: #333;
+	}
+
+	#demo-bar-badge {
+		display: inline-block;
+		width: 302px;
+		padding: 0 !important;
+		margin: 0 !important;
+		background-color: transparent !important;
+	}
+	#demo-bar-badge a {
+		display: block;
+		height: 38px;
+		background: url(/images/examples-logo.png);
+		background-size: 100%;
+		overflow: hidden;
+		text-indent: -9999px;
+	}
+	#demo-bar-badge:before, #demo-bar-badge:after {
+		display: none !important;
+	}
+</style>
+</body>
+</html>
+
